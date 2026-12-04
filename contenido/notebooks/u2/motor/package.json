@@ -1,0 +1,9 @@
+{
+  "name": "ifcd47-motor",
+  "private": true,
+  "type": "module",
+  "description": "PGlite (PostgreSQL 19 en WebAssembly) para ejecutar los listados en el ordenador",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "LiteBuildConfig": {
+    "apps": [
+      "lab"
+    ],
+    "contents": [
+      "contenido/notebooks"
+    ],
+    "output_dir": "_site/lab"
+  }
+}

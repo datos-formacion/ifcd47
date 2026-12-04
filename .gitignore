@@ -1,0 +1,5 @@
+_site/
+.jupyterlite.doit.db
+node_modules/
+__pycache__/
+.ipynb_checkpoints/

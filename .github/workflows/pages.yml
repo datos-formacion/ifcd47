@@ -1,0 +1,56 @@
+name: Cuadernos y web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Ejecutar los cuadernos (PGlite bajo Node)
+        run: |
+          cp -r contenido/notebooks /tmp/nb
+          for d in /tmp/nb/u*/motor; do
+            (cd "$d" && npm install --no-audit --no-fund)
+          done
+          # Las celdas etiquetadas raises-exception pueden fallar.
+          jupyter nbconvert --to notebook --execute \
+            --ExecutePreprocessor.kernel_name=python3 \
+            --ExecutePreprocessor.timeout=900 \
+            --output-dir /tmp/ejecutados /tmp/nb/u*/u*-01.ipynb
+      - name: Construir la web
+        run: python herramientas/construir.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
